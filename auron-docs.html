@@ -1,0 +1,2137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation d'Auron</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fafafa; --side: #f1f1f3; --card: #ffffff; --ink: #18181b; --muted: #52525b;
+    --line: #e4e4e7; --accent: #059669; --accent-soft: #d1fae5; --code-bg: #f4f4f5; --code-ink: #18181b;
+    --warn-bg: #fef3c7; --warn-ink: #78350f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #09090b; --side: #111114; --card: #18181b; --ink: #f4f4f5; --muted: #a1a1aa;
+      --line: #27272a; --accent: #34d399; --accent-soft: #064e3b; --code-bg: #18181b; --code-ink: #e4e4e7;
+      --warn-bg: #3f2e0a; --warn-ink: #fde68a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.7 Inter, "Segoe UI", system-ui, sans-serif; }
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }
+  aside { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--side); border-right: 1px solid var(--line); padding: 1.4rem 1rem; }
+  .brand { display: block; font-weight: 700; font-size: 1.05rem; color: var(--ink); text-decoration: none; margin: 0 .4rem 1rem; }
+  aside h2 { font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 1.3rem .4rem .35rem; font-weight: 600; }
+  aside a.link { display: block; color: var(--ink); text-decoration: none; padding: .28rem .5rem; border-radius: 7px; font-size: .93rem; }
+  aside a.link:hover { background: var(--card); }
+  aside a.link.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  main { max-width: 840px; padding: 2.6rem 2.4rem 5rem; }
+  .crumb { color: var(--accent); font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  article h1 { font-size: 2.2rem; line-height: 1.15; margin: .4rem 0 .8rem; letter-spacing: -.02em; }
+  article h2 { font-size: 1.3rem; margin: 2.4rem 0 .6rem; padding-bottom: .3rem; border-bottom: 1px solid var(--line); }
+  article h3 { font-size: 1.08rem; margin: 1.8rem 0 .4rem; }
+  article p, article li { color: var(--muted); }
+  article strong { color: var(--ink); }
+  article a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  article a:hover { text-decoration: underline; }
+  code { font-family: "Cascadia Code", Consolas, monospace; font-size: .9em; background: var(--code-bg); color: var(--code-ink); padding: .12em .38em; border-radius: 5px; }
+  pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; overflow-x: auto; margin: 1rem 0; }
+  pre code { background: none; padding: 0; font-size: .9rem; line-height: 1.6; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 1rem 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: .95rem; }
+  th, td { padding: .6rem .8rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { background: var(--side); color: var(--ink); font-weight: 600; }
+  td { color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  blockquote { margin: 1rem 0; padding: .8rem 1rem; border-radius: 10px; background: var(--accent-soft); border-left: 4px solid var(--accent); }
+  blockquote p { color: var(--ink); margin: .2rem 0; }
+  blockquote.warning { background: var(--warn-bg); border-left-color: #d97706; }
+  blockquote.warning p { color: var(--warn-ink); }
+  ul, ol { padding-left: 1.3rem; }
+  li { margin: .3rem 0; }
+  footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+  .index-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .8rem; margin: 1rem 0 2rem; }
+  .index-card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .9rem 1rem; text-decoration: none; color: var(--ink); transition: border-color .15s, transform .15s; }
+  .index-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .index-card strong { display: block; font-family: "Cascadia Code", Consolas, monospace; font-size: .95rem; margin-bottom: .2rem; }
+  .index-card span { color: var(--muted); font-size: .88rem; }
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+    main { padding: 1.4rem 1.1rem 4rem; }
+  }
+  /* ---------- Effets modernes ---------- */
+  body { position: relative; }
+  body::before {
+    content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(40% 40% at 18% 18%, rgba(16,185,129,.16), transparent 70%),
+      radial-gradient(35% 35% at 82% 12%, rgba(139,92,246,.14), transparent 70%),
+      radial-gradient(40% 40% at 62% 92%, rgba(245,158,11,.09), transparent 70%);
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+  @keyframes drift { to { transform: translate3d(3%, 2%, 0) scale(1.06); } }
+
+  #progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 10;
+    background: linear-gradient(90deg, #10b981, #8b5cf6); transition: width .12s linear;
+  }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  article.fade { animation: rise .55s cubic-bezier(.2,.7,.2,1) both; }
+
+  article h1 {
+    background: linear-gradient(90deg, var(--ink) 0%, #10b981 55%, #8b5cf6 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  article h2 { position: relative; }
+  article h2::after {
+    content: ""; position: absolute; left: 0; bottom: -1px; width: 0; height: 2px;
+    background: linear-gradient(90deg, #10b981, #8b5cf6); transition: width .6s cubic-bezier(.2,.7,.2,1);
+  }
+  article h2:hover::after { width: 60px; }
+
+  aside a.link { position: relative; transition: background .2s, color .2s, padding-left .2s; }
+  aside a.link:hover { padding-left: .8rem; }
+  aside a.link.active::before {
+    content: ""; position: absolute; left: 0; top: 20%; bottom: 20%; width: 3px; border-radius: 3px;
+    background: linear-gradient(#10b981, #8b5cf6);
+  }
+
+  pre { position: relative; transition: box-shadow .25s, border-color .25s; }
+  pre:hover { border-color: #10b981; box-shadow: 0 10px 30px -15px rgba(16,185,129,.45); }
+  .copy {
+    position: absolute; top: .55rem; right: .55rem; font: 600 .72rem/1 Inter, system-ui, sans-serif;
+    padding: .4rem .6rem; border-radius: 6px; border: 1px solid var(--line); background: var(--card);
+    color: var(--muted); cursor: pointer; opacity: 0; transform: translateY(-3px);
+    transition: opacity .2s, transform .2s, color .2s, border-color .2s;
+  }
+  pre:hover .copy { opacity: 1; transform: none; }
+  .copy:hover { color: var(--accent); border-color: var(--accent); }
+  .copy.done { color: #10b981; border-color: #10b981; }
+
+  blockquote { transition: transform .25s, box-shadow .25s; }
+  blockquote:hover { transform: translateX(4px); box-shadow: 0 6px 18px -10px rgba(16,185,129,.5); }
+
+  table tbody tr { transition: background .15s; }
+  table tbody tr:hover td { background: var(--side); }
+
+  .index-card { position: relative; overflow: hidden; animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+  .index-card::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, rgba(16,185,129,.16), transparent 70%);
+    transform: translateX(-100%); transition: transform .7s ease;
+  }
+  .index-card:hover::after { transform: translateX(100%); }
+  .index-card:hover { box-shadow: 0 12px 30px -16px rgba(16,185,129,.55); }
+
+  .demo {
+    margin: 1.4rem 0 2rem; padding: 1.1rem 1.3rem 1.2rem; border-radius: 14px;
+    background: #0b0f14; color: #d7f7ea; font: 1rem/1.7 Consolas, "Cascadia Code", monospace;
+    box-shadow: 0 24px 60px -24px rgba(16,185,129,.55); position: relative;
+    animation: rise .7s .1s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .demo::before {
+    content: ""; display: block; height: 10px; margin-bottom: .8rem;
+    background:
+      radial-gradient(circle at 8px 5px, #f87171 4px, transparent 5px),
+      radial-gradient(circle at 24px 5px, #fbbf24 4px, transparent 5px),
+      radial-gradient(circle at 40px 5px, #34d399 4px, transparent 5px);
+  }
+  .demo .prompt { color: #34d399; }
+  .demo .cursor { display: inline-block; width: .55em; height: 1.1em; vertical-align: -.15em; background: #34d399; animation: blink 1s steps(1) infinite; }
+  .demo .out { color: #a7f3d0; opacity: 0; transform: translateY(4px); transition: opacity .5s, transform .5s; margin-top: .2rem; }
+  .demo .out.show { opacity: 1; transform: none; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div id="progress"></div>
+  <aside id="nav"></aside>
+  <main id="main"></main>
+</div>
+
+<!-- Pages : chaque bloc est du Markdown brut. data-id, data-title, data-chapter et data-summary définissent la page. -->
+<div id="sources" hidden>
+
+<script type="text/markdown" data-id="accueil">
+# Bienvenue dans Auron
+
+Auron est un langage de script simple à lire et à écrire. Tu écris un fichier `.aur`, tu le lances, et le compilateur vérifie le programme avant de l'exécuter.
+
+## Ce que tu peux faire avec Auron
+
+- Écrire des programmes qui **lisent** une saisie et **calculent**.
+- Organiser ton code en **fonctions** et en **headers** réutilisables.
+- Manipuler des **listes** et parcourir leurs éléments.
+- Créer un **exécutable Windows** autonome à partager.
+
+## Par où commencer
+
+Le parcours ci-dessous va de zéro à un petit jeu complet. Chaque étape ajoute une notion et s'appuie sur la précédente.
+
+1. [Installer Auron](#installation) : préparer la commande `auron`.
+2. [Premier programme](#premier-programme) : afficher et lire du texte.
+3. [Variables et calculs](#etape-variables) : garder des valeurs et calculer.
+4. [Prendre des décisions](#etape-decisions) : `if` et `else`.
+5. [Répéter des actions](#etape-repeter) : `while` et `for`.
+6. [Fonctions](#etape-fonctions) : regrouper du code.
+7. [Listes](#etape-listes) : gérer plusieurs valeurs.
+8. [Projet : jeu de devinette](#projet-devinette) : tout assembler.
+9. [Aller plus loin](#aller-plus-loin) : headers, exécutables, limites.
+
+## Référence
+
+Une fois le parcours fait, les pages de référence décrivent chaque notion en détail : [syntaxe](#syntaxe), [variables](#variables), [types](#types), [opérateurs](#operateurs), [print](#print), [input](#input), [listes](#listes), [include](#include).
+</script>
+
+<script type="text/markdown" data-id="installation" data-title="Installer Auron" data-chapter="Démarrer" data-summary="Préparer la commande auron sur ton ordinateur.">
+Auron se présente sous forme d'un fichier `auron.exe` qui fait office de compilateur et de runtime.
+
+## 1. Placer le fichier
+
+Mets `auron.exe` dans un dossier stable, par exemple `C:\Aurone`.
+
+## 2. Vérifier l'installation
+
+Ouvre un terminal dans ce dossier et tape :
+
+```
+auron --version
+```
+
+Tu dois voir le numéro de version, par exemple `Auron 1.5.1`.
+
+## 3. Afficher l'aide
+
+```
+auron --help
+```
+
+La liste des commandes apparaît, avec les options disponibles.
+
+## 4. Utiliser la commande depuis n'importe où
+
+Pour lancer `auron` depuis n'importe quel dossier, ajoute le dossier au `PATH` de Windows, ou installe la commande courte :
+
+```
+aur --install-cli
+```
+
+Ouvre ensuite un nouveau terminal : la commande `aur` est disponible.
+
+## 5. Associer les fichiers .aur (facultatif)
+
+```
+auron --install-association
+```
+
+Un double-clic sur un fichier `.aur` lance alors le programme. La console reste ouverte jusqu'à ce que tu appuies sur Entrée.
+
+> Si rien ne se passe au double-clic, choisis Auron dans « Ouvrir avec » du menu Windows.
+
+## Vérification finale
+
+Crée un fichier `test.aur` avec une seule ligne, puis lance-le :
+
+```auron
+print "Ça marche !";
+```
+
+```
+auron test.aur
+```
+
+Si `Ça marche !` s'affiche, tu es prêt pour l'étape suivante.
+</script>
+
+<script type="text/markdown" data-id="premier-programme" data-title="Premier programme" data-chapter="Démarrer" data-summary="Afficher un message, lire une saisie et répondre.">
+Ton premier programme affiche un message, demande un prénom et répond avec ce prénom.
+
+## Le programme
+
+Crée un fichier `bonjour.aur` :
+
+```auron
+// Mon premier programme Auron
+print "Bienvenue !";
+
+input "Quel est ton prénom ? ", prenom;
+print "Bonjour " + prenom + ", content de te voir.";
+```
+
+Lance-le :
+
+```
+auron bonjour.aur
+```
+
+## Ce qui se passe, ligne par ligne
+
+1. `// Mon premier programme` est un commentaire : il est ignoré.
+2. `print "Bienvenue !";` affiche le texte, puis passe à la ligne.
+3. `input "Quel est ton prénom ? ", prenom;` affiche la question, attend ta saisie et range le texte dans la variable `prenom`.
+4. `print` assemble trois morceaux avec `+` et affiche le résultat.
+
+## À retenir
+
+- Chaque instruction se termine par `;`.
+- Une chaîne de caractères est entre guillemets `"..."`.
+- Assembler du texte se fait avec `+`, uniquement entre deux chaînes.
+
+## Exercice
+
+Modifie le programme pour demander ton âge et afficher `Dans dix ans, tu auras ... ans`. Indice : la saisie est du texte, il faudra la convertir avec `int(...)` pour calculer. La solution est à l'étape suivante.
+</script>
+
+<script type="text/markdown" data-id="etape-variables" data-title="Variables et calculs" data-chapter="Démarrer" data-summary="Garder une valeur dans une variable et faire des calculs.">
+Une variable garde une valeur sous un nom. Elle permet de réutiliser une information et de la modifier.
+
+## Créer et lire une variable
+
+```auron
+let prix = 12;
+let quantite = 3;
+print prix * quantite; // 36
+```
+
+`let` crée une variable. Ensuite, on utilise son nom comme une valeur.
+
+## Modifier une variable
+
+```auron
+let total = 0;
+total = total + 5;
+total = total + 10;
+print total; // 15
+```
+
+Pour modifier, on écrit `nom = nouvelle valeur;`, sans `let`.
+
+## Calculer un âge dans dix ans
+
+Reprenons l'exercice de l'étape précédente. La saisie est du texte : on le convertit en nombre avec `int`, puis on assemble le résultat avec `str` :
+
+```auron
+input "Ton âge : ", saisie;
+let age = int(saisie);
+print "Dans dix ans, tu auras " + str(age + 10) + " ans.";
+```
+
+## Les opérateurs de base
+
+| Opération | Exemple | Résultat |
+|---|---|---|
+| Addition | `7 + 2` | `9` |
+| Soustraction | `7 - 2` | `5` |
+| Multiplication | `7 * 2` | `14` |
+| Division | `7 / 2` | `3.5` |
+| Reste | `7 % 2` | `1` |
+
+La division donne un entier quand le résultat tombe juste (`6 / 2` donne `3`), sinon un décimal.
+
+## Piège classique
+
+```auron
+let age = 20;
+print "Âge : " + age; // erreur
+print "Âge : " + str(age); // Âge : 20
+```
+
+Un nombre ne se colle pas à un texte sans `str`.
+
+## À retenir
+
+- `let` crée, `nom = valeur;` modifie.
+- Convertis la saisie avec `int` avant de calculer.
+- Convertis un nombre avec `str` avant de l'afficher dans un texte.
+</script>
+
+<script type="text/markdown" data-id="etape-decisions" data-title="Prendre des décisions" data-chapter="Démarrer" data-summary="Faire un choix avec if et else.">
+Un programme est utile quand il réagit. `if` exécute un bloc si une condition est vraie, `else` exécute l'autre si elle est fausse.
+
+## Un premier test
+
+```auron
+input "Ton âge : ", saisie;
+let age = int(saisie);
+
+if (age >= 18) {
+    print "Tu es majeur.";
+} else {
+    print "Tu es mineur.";
+}
+```
+
+`age >= 18` est une condition : elle est vraie ou fausse.
+
+## Plusieurs cas
+
+Auron n'a pas de `elif`. On imbrique un `if` dans le `else` :
+
+```auron
+input "Ta note sur 20 : ", saisie;
+let note = int(saisie);
+
+if (note >= 16) {
+    print "Très bien";
+} else {
+    if (note >= 10) {
+        print "Admis";
+    } else {
+        print "Insuffisant";
+    }
+}
+```
+
+## Combiner des conditions
+
+`&&` signifie « et », `||` signifie « ou », `!` signifie « non » :
+
+```auron
+input "Ton âge : ", saisie;
+let age = int(saisie);
+
+if (age >= 13 && age <= 19) {
+    print "Tu es adolescent.";
+}
+```
+
+## Piège : = et ==
+
+`=` range une valeur dans une variable. `==` compare deux valeurs. Dans une condition, utilise toujours `==`.
+
+## À retenir
+
+- Une condition donne `true` ou `false`.
+- `else` s'écrit avec ses accolades, même pour un seul `if` imbriqué.
+- `&&`, `||` et `!` combinent les conditions.
+</script>
+
+<script type="text/markdown" data-id="etape-repeter" data-title="Répéter des actions" data-chapter="Démarrer" data-summary="Répéter un bloc avec while et for.">
+Répéter évite de copier le même code plusieurs fois. Auron propose deux boucles : `while` quand on ne sait pas combien de tours faire, `for` quand on parcourt une suite connue.
+
+## while : tant que c'est vrai
+
+Compte à rebours :
+
+```auron
+let n = 3;
+while (n > 0) {
+    print n;
+    n = n - 1;
+}
+print "Décollage !";
+```
+
+Affiche `3`, `2`, `1`, puis `Décollage !`.
+
+Chaque boucle `while` doit modifier la condition, sinon elle ne s'arrête jamais. Auron coupe le programme au bout d'un nombre maximal d'instructions.
+
+## for : parcourir une suite
+
+`range` crée une suite de nombres, sans sa borne finale :
+
+```auron
+for i in range(1, 4) {
+    print "Tour " + str(i);
+}
+```
+
+Affiche `Tour 1`, `Tour 2`, `Tour 3`.
+
+## Table de multiplication
+
+```auron
+input "Quelle table ? ", saisie;
+let table = int(saisie);
+
+for i in range(1, 11) {
+    print str(table) + " x " + str(i) + " = " + str(table * i);
+}
+```
+
+## Choisir la bonne boucle
+
+| Situation | Boucle |
+|---|---|
+| Je répète « tant que » quelque chose est vrai | `while` |
+| Je parcours chaque élément d'une liste | `for ... in` |
+| Je répète un nombre de fois connu | `for` avec `range` |
+
+## À retenir
+
+- `while` vérifie la condition avant chaque tour.
+- `for ... in` parcourt une liste ou une `range`.
+- Dans un `while`, pense toujours à faire évoluer la condition.
+</script>
+
+<script type="text/markdown" data-id="etape-fonctions" data-title="Fonctions" data-chapter="Démarrer" data-summary="Regrouper du code sous un nom et le réutiliser.">
+Une fonction regroupe des instructions sous un nom. Dès qu'un calcul revient plusieurs fois, on en fait une fonction.
+
+## Créer et appeler une fonction
+
+```auron
+func saluer() {
+    print "Bonjour !";
+}
+
+saluer();
+saluer();
+```
+
+Le programme affiche deux fois `Bonjour !`. Les parenthèses sont obligatoires, même vides.
+
+## Des paramètres
+
+Un paramètre reçoit une valeur à chaque appel :
+
+```auron
+func saluer_personne(nom) {
+    print "Bonjour " + nom + " !";
+}
+
+saluer_personne("Ada");
+saluer_personne("Linus");
+```
+
+## Renvoyer un résultat
+
+`return` renvoie une valeur à celui qui appelle la fonction :
+
+```auron
+func carre(x) {
+    return x * x;
+}
+
+print carre(4);        // 16
+print carre(3) + 1;    // 10
+```
+
+## Exemple utile : une note en mention
+
+```auron
+func mention(note) {
+    if (note >= 16) {
+        return "Très bien";
+    }
+    if (note >= 12) {
+        return "Bien";
+    }
+    if (note >= 10) {
+        return "Passable";
+    }
+    return "Insuffisant";
+}
+
+print mention(15); // Bien
+print mention(8);  // Insuffisant
+```
+
+Un `return` arrête la fonction immédiatement : le reste n'est pas exécuté.
+
+## Variables dans une fonction
+
+Une variable créée avec `private` existe seulement pendant l'appel :
+
+```auron
+func doubler_et_ajouter(x) {
+    private let double = x * 2;
+    return double + 1;
+}
+
+print doubler_et_ajouter(5); // 11
+```
+
+## À retenir
+
+- `func nom(paramètres) { ... }` déclare, `nom(valeurs);` appelle.
+- `return` renvoie une valeur et termine la fonction.
+- Une fonction peut être appelée avant d'être écrite dans le fichier.
+</script>
+
+<script type="text/markdown" data-id="etape-listes" data-title="Listes" data-chapter="Démarrer" data-summary="Gérer plusieurs valeurs dans une seule variable.">
+Une liste regroupe plusieurs valeurs. C'est le bon outil dès qu'on a une suite d'éléments : notes, joueurs, produits...
+
+## Créer une liste
+
+```auron
+let fruits = ["pomme", "poire", "figue"];
+print fruits; // [pomme, poire, figue]
+print len(fruits); // 3
+```
+
+Les positions commencent à `0` : `pomme` est en position 0.
+
+## Lire et modifier un élément
+
+```auron
+print get(fruits, 0); // pomme
+set(fruits, 1, "banane");
+print fruits; // [pomme, banane, figue]
+```
+
+## Ajouter un élément
+
+```auron
+append(fruits, "cerise");
+print len(fruits); // 4
+```
+
+## Parcourir une liste
+
+```auron
+for fruit in fruits {
+    print "J'aime " + fruit;
+}
+```
+
+## Calculer avec une liste
+
+Trouver la plus grande note :
+
+```auron
+let notes = [12, 17, 9, 15];
+let meilleure = get(notes, 0);
+
+for note in notes {
+    if (note > meilleure) {
+        meilleure = note;
+    }
+}
+
+print "Meilleure note : " + str(meilleure); // 17
+```
+
+Calculer une moyenne :
+
+```auron
+let somme = 0;
+for note in notes {
+    somme = somme + note;
+}
+print "Moyenne : " + str(somme / len(notes));
+```
+
+## Piège
+
+Deux listes avec le même contenu ne sont pas égales avec `==`. Compare leurs éléments un par un.
+
+## À retenir
+
+- `[ ]` crée une liste, `len` mesure, `get` lit, `set` modifie, `append` ajoute.
+- `for ... in` parcourt une liste du premier élément au dernier.
+</script>
+
+<script type="text/markdown" data-id="projet-devinette" data-title="Projet : jeu de devinette" data-chapter="Démarrer" data-summary="Un petit jeu complet qui utilise toutes les notions du parcours.">
+Ce projet réunit les variables, les conditions, les boucles et les saisies. Le programme choisit un nombre secret, et tu dois le deviner.
+
+## Le jeu
+
+Crée `devinette.aur` :
+
+```auron
+// Jeu de devinette : trouve le nombre secret
+let secret = 7;
+let essais = 0;
+let trouve = false;
+
+print "Devine le nombre entre 1 et 10.";
+
+while (!trouve) {
+    input "Ton essai : ", saisie;
+    let essai = int(saisie);
+    essais = essais + 1;
+
+    if (essai == secret) {
+        trouve = true;
+    } else {
+        if (essai < secret) {
+            print "Plus grand !";
+        } else {
+            print "Plus petit !";
+        }
+    }
+}
+
+print "Bravo, trouvé en " + str(essais) + " essai(s).";
+```
+
+Lance-le avec `auron devinette.aur`.
+
+## Comment il fonctionne
+
+1. `secret`, `essais` et `trouve` sont créés avant la boucle.
+2. `while (!trouve)` répète tant que la variable `trouve` est fausse.
+3. À chaque tour, la saisie est convertie en nombre avec `int`.
+4. Le compteur `essais` augmente.
+5. Si la réponse est juste, `trouve` devient `true` : la boucle s'arrête.
+6. Sinon, le programme indique si le nombre cherché est plus grand ou plus petit.
+
+## Améliore-le
+
+- Fais une fonction `verifier(essai, secret)` qui renvoie `"Plus grand"`, `"Plus petit"` ou `"Bravo"`.
+- Garde la liste des essais avec `append` et affiche-la à la fin.
+- Ajoute une limite de cinq essais.
+
+## Limite connue
+
+Si l'utilisateur tape un texte comme `abc`, `int` échoue et le programme s'arrête. Pour cette version, il faut vérifier la saisie avant de la convertir. La gestion d'erreur (`try` / `catch`) viendra dans une version ultérieure.
+</script>
+
+<script type="text/markdown" data-id="aller-plus-loin" data-title="Aller plus loin" data-chapter="Démarrer" data-summary="Headers, compilation, exécutables et limites du runtime.">
+Tu sais écrire un programme complet. Voici les outils pour le structurer et le partager.
+
+## Séparer le code en headers
+
+Mets les fonctions utiles dans `Outils.aurh` :
+
+```auron
+// Outils.aurh
+func mention(note) {
+    if (note >= 10) {
+        return "Admis";
+    }
+    return "Refusé";
+}
+```
+
+Puis utilise-les dans ton programme :
+
+```auron
+include "Outils.aurh";
+
+print mention(14); // Admis
+```
+
+Voir la page [include](#include) pour les règles de recherche.
+
+## Vérifier sans exécuter
+
+```
+auron check Outils.aurh
+```
+
+Cette commande signale les erreurs de syntaxe sans lancer le programme.
+
+## Compiler en bytecode
+
+```
+auron build devinette.aur
+```
+
+Un fichier `devinette.aurb` est créé à côté du source. Il se lance avec `auron run devinette.aurb`.
+
+## Créer un exécutable Windows
+
+```
+auron devinette.aur --exe
+```
+
+Un fichier `devinette.exe` est créé. Il contient le runtime et ton programme : il se lance sans avoir Auron installé.
+
+- Par défaut, l'exécutable utilise une console.
+- Avec `--no-console`, il n'a pas de console. Dans ce cas, `print` n'est pas visible et `input` est refusé à la compilation.
+
+```
+auron devinette.aur --exe --no-console
+```
+
+## Régler les limites
+
+Le runtime protège contre les boucles infinies et les excès de mémoire. Les limites se règlent avec des variables d'environnement, par exemple sous PowerShell :
+
+```
+$env:AURON_MAX_INSTRUCTIONS = "50000000"
+auron run programme.aur
+```
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `AURON_MAX_INSTRUCTIONS` | 10 000 000 | Nombre d'instructions exécutées. |
+| `AURON_MAX_CALL_DEPTH` | 1 024 | Profondeur des appels de fonction. |
+| `AURON_MAX_STACK` | 100 000 | Nombre de valeurs sur la pile. |
+| `AURON_MAX_SOURCE_BYTES` | 64 Mio | Taille maximale d'un source. |
+
+## Et ensuite ?
+
+Les pages de référence détaillent chaque notion : [syntaxe](#syntaxe), [types](#types), [opérateurs](#operateurs), [listes](#listes), [range](#range), [include](#include). Tu peux aussi relire chaque étape du parcours et modifier les exemples pour voir ce qui change.
+</script>
+
+<!-- insertion des étapes suivantes ci-dessous -->
+<script type="text/markdown" data-id="syntaxe" data-title="Syntaxe" data-chapter="Langage" data-summary="Règles d'écriture d'un programme Auron.">
+Un programme Auron est une suite d'instructions lues de haut en bas. Chaque instruction simple se termine par un point-virgule `;`. Les fonctions, les conditions et les boucles utilisent des accolades `{ }`.
+
+## Premier programme
+
+```auron
+print "Bonjour, Auron !";
+```
+
+Enregistre cette ligne dans `bonjour.aur`, puis lance `auron bonjour.aur`. La sortie est `Bonjour, Auron !`.
+
+## Instructions et point-virgule
+
+Chaque instruction simple se termine par `;` :
+
+```auron
+let a = 2;
+let b = 3;
+print a + b; // 5
+```
+
+Les blocs (`if`, `while`, `for`, `func`) ne se terminent pas par `;` après l'accolade fermante.
+
+```auron
+if (a < b) {
+    print "a est plus petit";
+}
+```
+
+Un oubli de `;` est signalé avec le nom du token précédent :
+
+```auron
+print "salut"
+print "monde";
+```
+
+Le message indique qu'il manque un point-virgule après `"salut"`.
+
+## Commentaires
+
+Un commentaire commence par `//` ou `#` et s'arrête en fin de ligne. Il est ignoré par le compilateur.
+
+```auron
+// Commentaire complet sur une ligne
+# Autre syntaxe, même effet
+print 1; // commentaire après une instruction
+```
+
+Les commentaires ne fonctionnent pas à l'intérieur d'une chaîne : `"a // b"` affiche bien `a // b`.
+
+## Mots réservés
+
+Ces mots ne peuvent pas servir de nom de variable ou de fonction :
+
+`let`, `local`, `private`, `public`, `func`, `return`, `include`, `enum`, `print`, `input`, `if`, `else`, `while`, `for`, `in`, `true`, `false`.
+
+```auron
+let print = 3; // erreur : print est un mot réservé
+```
+
+## Casse
+
+Les noms sont sensibles à la casse : `Score`, `score` et `SCORE` sont trois noms différents.
+
+## Fichiers
+
+| Extension | Rôle |
+|---|---|
+| `.aur` | Programme source, à écrire et lancer. |
+| `.aurh` | Header réutilisable, inclus avec `include`. Voir [include](#include). |
+| `.aurb` | Bytecode déjà compilé avec `auron build`. |
+
+## Erreurs fréquentes
+
+- **Chaîne non fermée** : `print "salut;` produit une erreur « chaîne de caractères non terminée ».
+- **Caractère seul `&` ou `|`** : utilise `&&` et `||`.
+- **Accolade oubliée** : le message indique « il manque une accolade fermante ».
+
+> Un programme doit être complet pour être lancé : une erreur de syntaxe empêche toute exécution, même dans la partie correcte du fichier.
+</script>
+
+<script type="text/markdown" data-id="variables" data-title="Variables et portée" data-chapter="Langage" data-summary="Déclarer une variable et choisir où elle est visible.">
+Une variable associe un nom à une valeur. Pour la créer, on utilise `let`, précédé éventuellement d'un mot-clé de portée.
+
+## Créer une variable
+
+```auron
+let nom = "Ada";
+let age = 36;
+let actif = true;
+
+print nom;   // Ada
+print age;   // 36
+```
+
+Une variable doit être créée avant d'être lue. Lire une variable inconnue provoque une erreur : « Variable inconnue ».
+
+## Modifier une variable
+
+On réaffecte avec `nom = expression;`, sans `let` :
+
+```auron
+let score = 0;
+score = score + 10;
+score = score + 5;
+print score; // 15
+```
+
+Si le nom n'existe pas encore, la réaffectation crée la variable en portée script. C'est pratique, mais source d'erreurs : préfère toujours `let` pour créer.
+
+## Les portées
+
+| Déclaration | Visible où | Usage typique |
+|---|---|---|
+| `local let x = v;` | Dans tout le programme et ses headers | Valeurs du programme. |
+| `public let x = v;` | Dans tout le programme et ses headers | Valeurs partagées. Non partagées entre processus. |
+| `private let x = v;` | Seulement dans la fonction qui la déclare | Variables de travail d'une fonction. |
+| `let x = v;` | Dans le script | Forme historique, toujours valide. |
+
+Aujourd'hui, `local let`, `public let` et `let` se comportent de la même façon pour un programme simple. `private` est la seule qui isole vraiment.
+
+```auron
+local let vies = 3;
+
+func perdre_vie() {
+    private let avant = vies; // lit la variable du programme
+    vies = vies - 1;
+    return avant;
+}
+
+print perdre_vie(); // 3
+print vies;         // 2
+```
+
+## Variables privées
+
+Une variable `private` n'existe que pendant l'appel de la fonction :
+
+```auron
+func calcul() {
+    private let double = 4 * 2;
+    return double;
+}
+
+print calcul(); // 8
+print double;   // erreur : variable private inaccessible ici
+```
+
+Le compilateur refuse l'accès depuis l'extérieur de la fonction, et `private` est refusé hors d'une fonction.
+
+## Piège : créer une variable dans une fonction
+
+Dans une fonction, `let` crée une variable du programme, pas une variable locale. Pour rester locale, utilise `private` :
+
+```auron
+func test() {
+    let temp = 1;   // devient visible partout
+    private let loc = 2; // reste dans la fonction
+}
+```
+
+## Ordre de recherche
+
+Quand Auron cherche une variable, il regarde dans cet ordre : variables `private` de la fonction courante, puis variables du script, puis variables `public`.
+
+> Les noms de variables privées peuvent masquer une variable du programme portant le même nom, à l'intérieur de leur fonction.
+</script>
+
+<script type="text/markdown" data-id="types" data-title="Types de valeurs" data-chapter="Langage" data-summary="Les types manipulés par Auron et comment les reconnaître.">
+Auron est dynamiquement typé : une variable ne déclare pas son type. Elle peut contenir une valeur de n'importe quel type, à condition que l'opération utilisée accepte ce type.
+
+## Les types
+
+| Type | Exemples | Remarque |
+|---|---|---|
+| Entier | `42`, `-7`, `0` | Entier signé sur 64 bits. Un dépassement provoque une erreur. |
+| Décimal | `3.14`, `2.0` | Nombre à virgule. Les valeurs infinies ou NaN sont refusées. |
+| Chaîne | `"Auron"`, `""` | Texte entre guillemets. |
+| Booléen | `true`, `false` | Vrai ou faux. |
+| Null | `null` | L'absence de valeur. |
+| Liste | `[1, "a", true]` | Collection ordonnée. Voir [listes](#listes). |
+
+## Tester le type d'une valeur
+
+Trois fonctions permettent de tester une valeur :
+
+```auron
+let valeur = "12";
+print is_string(valeur); // true
+print is_number(valeur); // false
+
+let vide = null;
+print is_null(vide);     // true
+```
+
+`is_number` est vrai pour les entiers et les décimaux. `is_string` est vrai seulement pour les chaînes. `is_null` est vrai seulement pour `null`.
+
+## Entiers et décimaux
+
+Une division de deux entiers donne un entier si le résultat tombe juste, sinon un décimal :
+
+```auron
+print 6 / 2; // 3
+print 7 / 2; // 3.5
+```
+
+Un décimal s'affiche sans zéros inutiles : `2.0` s'affiche `2`.
+
+## Chaînes et longueur
+
+La longueur d'une chaîne se mesure avec `len`. Attention : `len` compte les octets. Une lettre accentuée compte souvent pour deux.
+
+```auron
+print len("Auron"); // 5
+```
+
+## Valeurs « fausses »
+
+Dans une condition (`if`, `while`, `&&`, `||`, `!`), ces valeurs sont considérées fausses : `false`, `null`, le nombre `0`, la chaîne vide `""`. Toute autre valeur est vraie.
+
+> Les valeurs fausses sont : `false`, `null`, `0`, `0.0`, `""` et `[]` (liste vide). Tout le reste est vrai.
+
+## Mélanger les types
+
+Auron ne convertit pas automatiquement. `"Score : " + 10` provoque une erreur. Il faut convertir avec `str` :
+
+```auron
+let points = 10;
+print "Score : " + str(points); // Score : 10
+```
+
+Voir [conversions](#conversions) pour toutes les fonctions de conversion.
+</script>
+
+<script type="text/markdown" data-id="operateurs" data-title="Opérateurs" data-chapter="Langage" data-summary="Calcul, comparaison et logique, avec l'ordre de priorité.">
+Les opérateurs combinent des valeurs. Les parenthèses forcent un ordre de calcul.
+
+## Arithmétique
+
+| Opérateur | Effet | Exemple | Résultat |
+|---|---|---|---|
+| `+` | Somme, ou concaténation de chaînes | `2 + 3` | `5` |
+| `-` | Différence | `10 - 4` | `6` |
+| `*` | Produit | `3 * 4` | `12` |
+| `/` | Quotient | `7 / 2` | `3.5` |
+| `%` | Reste (entiers uniquement) | `7 % 3` | `1` |
+
+```auron
+let prix = 20;
+let remise = 5;
+let total = (prix - remise) * 2;
+print total; // 30
+```
+
+### Règles importantes
+
+- `+` ajoute deux nombres, ou concatène deux chaînes. Il ne mélange pas les deux : `"a" + 1` est refusé.
+- `/` renvoie un entier quand la division tombe juste, sinon un décimal. Pour forcer le décimal, utilise `float` : `float(7) / 2`.
+- `%` n'accepte que des entiers : `7.5 % 2` est refusé.
+- Diviser par zéro est une erreur : « Division par zero ».
+
+```auron
+let texte = "Age : " + str(36); // correct
+print texte;
+```
+
+## Comparaison
+
+| Opérateur | Signification |
+|---|---|
+| `==` | égal |
+| `!=` | différent |
+| `<` | strictement inférieur |
+| `<=` | inférieur ou égal |
+| `>` | strictement supérieur |
+| `>=` | supérieur ou égal |
+
+```auron
+print 3 == 3.0; // true
+print "abc" < "abd"; // true
+```
+
+Les nombres se comparent entre eux, les chaînes entre elles par ordre alphabétique. Comparer un nombre et une chaîne avec `<` est refusé, alors que `==` renvoie simplement `false`.
+
+## Logique
+
+| Opérateur | Signification |
+|---|---|
+| `!` | non |
+| `&&` | et |
+| `\|\|` | ou |
+
+Les opérateurs `&&` et `||` évaluent la partie droite seulement si nécessaire, et renvoient toujours `true` ou `false`.
+
+```auron
+let age = 20;
+if (age >= 18 && age < 65) {
+    print "Âge actif";
+}
+
+if (!(age == 0)) {
+    print "Non nul";
+}
+```
+
+## Opérateurs unaires
+
+`-` change le signe, `!` inverse une valeur vraie ou fausse :
+
+```auron
+let t = -5;
+print -t;       // 5
+print !false;   // true
+```
+
+## Priorité
+
+De la plus forte à la plus faible :
+
+| Ordre | Opérateurs |
+|---|---|
+| 1 | Parenthèses `( )` |
+| 2 | Unaires `!`, `-` |
+| 3 | `*`, `/`, `%` |
+| 4 | `+`, `-` |
+| 5 | `<`, `<=`, `>`, `>=` |
+| 6 | `==`, `!=` |
+| 7 | `&&` |
+| 8 | `\|\|` |
+
+```auron
+print 2 + 3 * 4;     // 14
+print (2 + 3) * 4;   // 20
+```
+</script>
+
+<script type="text/markdown" data-id="if" data-title="if / else" data-chapter="Langage" data-summary="Exécuter un bloc selon une condition.">
+`if` exécute un bloc si la condition est vraie. `else` exécute un autre bloc si elle est fausse.
+
+## Syntaxe
+
+```auron
+if (condition) {
+    // instructions si vrai
+} else {
+    // instructions si faux
+}
+```
+
+Les parenthèses autour de la condition sont facultatives, mais elles améliorent la lisibilité.
+
+## Exemple simple
+
+```auron
+let vies = 0;
+
+if (vies > 0) {
+    print "Tu continues";
+} else {
+    print "Partie terminée";
+}
+```
+
+## Plusieurs cas : else if
+
+Auron n'a pas de mot-clé `elif` ni `else if`. On imbrique un `if` dans le `else` :
+
+```auron
+let note = 14;
+
+if (note >= 16) {
+    print "Très bien";
+} else {
+    if (note >= 12) {
+        print "Bien";
+    } else {
+        print "À revoir";
+    }
+}
+```
+
+Résultat : `Bien`.
+
+## Vérifier une valeur
+
+Une valeur est testée selon les règles de vérité (voir [types](#types)). Une chaîne vide est fausse :
+
+```auron
+let message = "";
+if (message) {
+    print "Message reçu";
+} else {
+    print "Message vide";
+}
+```
+
+## Pièges
+
+- Un `else` doit être suivi d'un bloc `{ }`. `else if (...)` n'est pas accepté directement.
+- Le `=` d'affectation ne compare pas : `if (x = 3)` n'est pas une comparaison. Utilise `==`.
+- Chaque bloc doit être fermé par `}`, sinon le compilateur signale « il manque une accolade fermante ».
+</script>
+
+<script type="text/markdown" data-id="while" data-title="while" data-chapter="Langage" data-summary="Répéter un bloc tant qu'une condition est vraie.">
+`while` répète un bloc tant que sa condition est vraie. La condition est testée avant chaque tour.
+
+## Syntaxe
+
+```auron
+while (condition) {
+    // instructions répétées
+}
+```
+
+## Exemple : compter
+
+```auron
+let i = 1;
+while (i <= 3) {
+    print "Tour " + str(i);
+    i = i + 1;
+}
+```
+
+Affiche `Tour 1`, `Tour 2`, `Tour 3`.
+
+Le schéma à retenir : une variable de contrôle est initialisée avant la boucle, testée dans la condition, et modifiée dans le bloc. Si la modification manque, la boucle ne s'arrête jamais.
+
+## Exemple : accumuler
+
+```auron
+let total = 0;
+let n = 1;
+
+while (total < 100) {
+    total = total + n;
+    n = n + 1;
+}
+
+print "Total : " + str(total);
+print "Dernier nombre ajouté : " + str(n - 1);
+```
+
+Le programme ajoute 1, 2, 3, ... jusqu'à dépasser 100.
+
+## Boucle infinie
+
+```auron
+let x = 0;
+while (x < 10) {
+    print x;
+}
+```
+
+Ici `x` ne change jamais : la boucle ne s'arrête pas. Auron stoppe le programme avec « Limite d'instructions atteinte » quand la limite configurée est dépassée (`AURON_MAX_INSTRUCTIONS`, 10 000 000 par défaut).
+
+## Limites de cette version
+
+- `break` et `continue` ne sont pas disponibles. Pour sortir plus tôt, rends la condition fausse.
+- Pour parcourir une liste, `for ... in` est plus sûr. Voir [for ... in](#for).
+</script>
+
+<script type="text/markdown" data-id="for" data-title="for ... in" data-chapter="Langage" data-summary="Parcourir chaque élément d'une liste, dans l'ordre.">
+`for` parcourt les éléments d'une liste, un par un, du premier au dernier.
+
+## Syntaxe
+
+```auron
+for élément in liste {
+    // instructions : élément contient la valeur courante
+}
+```
+
+## Exemple : parcourir une liste
+
+```auron
+let prenoms = ["Ada", "Linus", "Grace"];
+
+for prenom in prenoms {
+    print "Bonjour " + prenom;
+}
+```
+
+Affiche trois lignes : `Bonjour Ada`, `Bonjour Linus`, `Bonjour Grace`.
+
+## Exemple : additionner
+
+```auron
+let notes = [12, 15, 9, 18];
+let somme = 0;
+
+for note in notes {
+    somme = somme + note;
+}
+
+print "Moyenne : " + str(somme / len(notes));
+```
+
+Ce programme affiche `Moyenne : 13.5`.
+
+## Parcourir des nombres
+
+`for` s'utilise avec `range`, qui crée une liste d'entiers :
+
+```auron
+for i in range(1, 4) {
+    print "Étape " + str(i);
+}
+```
+
+Affiche `Étape 1`, `Étape 2`, `Étape 3`. La borne finale `4` n'est pas incluse. Voir [range](#range).
+
+## Ce qui se passe avec la variable
+
+La variable (`prenom`, `note`, `i`) est une variable du script. Elle garde sa dernière valeur après la boucle :
+
+```auron
+for n in range(3) {
+}
+print n; // 2
+```
+
+## Pièges
+
+- `for` ne parcourt que des listes (ou le résultat de `range`). Une chaîne ne fonctionne pas directement : utilise `while` avec `len` et un compteur pour parcourir une chaîne.
+- Ajouter des éléments à la liste pendant la boucle est dangereux : la longueur est recalculée à chaque tour, donc la boucle peut ne jamais se terminer.
+
+```auron
+let liste = [1];
+for x in liste {
+    append(liste, x + 1); // ne fais pas ça : la boucle ne s'arrête pas
+}
+```
+
+- La boucle est soumise à la même limite d'instructions que `while`.
+</script>
+
+<script type="text/markdown" data-id="func" data-title="func et return" data-chapter="Langage" data-summary="Déclarer une fonction, lui passer des valeurs et récupérer un résultat.">
+Une fonction regroupe des instructions sous un nom. Elle reçoit des paramètres et peut renvoyer une valeur avec `return`.
+
+## Déclarer une fonction
+
+```auron
+func saluer(nom) {
+    print "Bonjour " + nom;
+}
+```
+
+## Appeler une fonction
+
+Une fonction s'appelle avec son nom et ses arguments entre parenthèses :
+
+```auron
+saluer("Ada"); // Bonjour Ada
+```
+
+Une fonction peut être appelée avant d'être déclarée. Le compilateur repère toutes les fonctions avant l'exécution.
+
+## Renvoyer une valeur
+
+`return` arrête la fonction et renvoie une valeur à l'appelant :
+
+```auron
+func carre(x) {
+    return x * x;
+}
+
+let resultat = carre(5);
+print resultat; // 25
+print carre(3) + 1; // 10
+```
+
+Une fonction qui n'a pas de `return` (ou qui fait `return;`) renvoie `null`.
+
+## Exemple complet : borner une valeur
+
+```auron
+func borner(valeur, min, max) {
+    if (valeur < min) {
+        return min;
+    }
+    if (valeur > max) {
+        return max;
+    }
+    return valeur;
+}
+
+print borner(12, 0, 10); // 10
+print borner(-3, 0, 10); // 0
+print borner(7, 0, 10);  // 7
+```
+
+## Variables dans une fonction
+
+Les paramètres sont des variables locales à la fonction. Pour créer une variable qui reste dans la fonction, utilise `private` :
+
+```auron
+func moyenne(a, b) {
+    private let somme = a + b;
+    return somme / 2;
+}
+
+print moyenne(4, 9); // 6.5
+```
+
+Voir [variables](#variables) pour les règles de portée.
+
+## Fonctions qui en appellent d'autres
+
+```auron
+func double(x) {
+    return x * 2;
+}
+
+func quadruple(x) {
+    return double(double(x));
+}
+
+print quadruple(3); // 12
+```
+
+## Récursion
+
+Une fonction peut s'appeler elle-même, mais la profondeur est limitée (1 024 appels par défaut, `AURON_MAX_CALL_DEPTH`) :
+
+```auron
+func factorielle(n) {
+    if (n <= 1) {
+        return 1;
+    }
+    return n * factorielle(n - 1);
+}
+
+print factorielle(5); // 120
+```
+
+## Erreurs fréquentes
+
+- **Mauvais nombre d'arguments** : `carre(1, 2)` est refusé à la compilation, avec le nombre attendu et le nombre reçu.
+- **`return` hors fonction** : refusé à la compilation.
+- **Noms en double** : deux fonctions avec le même nom, ou deux paramètres identiques, sont refusés.
+- **Fonctions imbriquées** : une fonction ne peut pas être déclarée dans une autre.
+</script>
+
+<script type="text/markdown" data-id="print" data-title="print" data-chapter="Instructions" data-summary="Afficher une valeur dans la console.">
+`print` affiche une valeur dans la console, puis passe à la ligne. Il ne prend qu'une seule expression.
+
+## Syntaxe
+
+```auron
+print expression;
+```
+
+## Afficher du texte
+
+```auron
+print "Bonjour !";
+```
+
+## Afficher un calcul
+
+```auron
+print 6 * 7; // 42
+```
+
+## Afficher plusieurs morceaux
+
+`print` n'accepte qu'une expression. Pour afficher plusieurs valeurs sur une ligne, assemble-les avec `+` après les avoir converties en chaîne :
+
+```auron
+let nom = "Ada";
+let score = 42;
+print nom + " a " + str(score) + " points";
+// Ada a 42 points
+```
+
+Oublier `str` provoque une erreur : `"Score : " + 42` n'est pas accepté.
+
+## Afficher une liste
+
+Une liste s'affiche entre crochets, éléments séparés par des virgules :
+
+```auron
+print [1, 2, 3];       // [1, 2, 3]
+print ["a", "b"];      // [a, b]
+```
+
+Les chaînes dans une liste s'affichent sans guillemets.
+
+## Afficher les booléens et null
+
+```auron
+print true;   // true
+print 3 > 5;  // false
+print null;   // null
+```
+
+## Programme complet
+
+```auron
+let produits = ["pain", "lait", "œufs"];
+
+print "Liste de courses";
+print "----------------";
+
+for produit in produits {
+    print "- " + produit;
+}
+```
+
+Affiche :
+
+```
+Liste de courses
+----------------
+- pain
+- lait
+- œufs
+```
+
+Voir [listes](#listes) pour `get` et les autres opérations sur les listes.
+
+## Erreurs fréquentes
+
+- Oublier `;` : le compilateur indique le token précédent.
+- Mélanger texte et nombre sans `str()` : erreur à l'exécution, « Operation arithmetique impossible sur ces types ».
+- Utiliser `print` dans une fenêtre sans console : avec `--no-console`, rien n'est affiché.
+</script>
+
+<script type="text/markdown" data-id="input" data-title="input" data-chapter="Instructions" data-summary="Lire une ligne tapée par l'utilisateur.">
+`input` attend une saisie au clavier, lit une ligne entière et la range dans une variable. La saisie est toujours du **texte**.
+
+## Syntaxe
+
+```auron
+input nom_variable;
+input "message affiché", nom_variable;
+```
+
+Le message est facultatif. Il s'affiche sans retour à la ligne, juste avant l'attente de saisie.
+
+## Exemple simple
+
+```auron
+input "Ton prénom : ", prenom;
+print "Bonjour " + prenom + " !";
+```
+
+Si l'utilisateur tape `Ada`, le programme affiche `Bonjour Ada !`.
+
+## Convertir la saisie en nombre
+
+Comme la saisie est du texte, `"3" + 1` est refusé. Convertis avec `int` ou `float` :
+
+```auron
+input "Combien de pommes ? ", texte;
+let nombre = int(texte);
+print "Le double : " + str(nombre * 2);
+```
+
+Si l'utilisateur tape `4`, le programme affiche `Le double : 8`.
+
+## Demander un nombre précis
+
+Tant que la réponse n'est pas valide, on redemande. Ici on vérifie que la saisie ne vaut pas vide :
+
+```auron
+let reponse = "";
+while (len(reponse) == 0) {
+    input "Ton âge : ", reponse;
+}
+print "Âge enregistré : " + reponse;
+```
+
+## Ce qui peut arrêter le programme
+
+- **Saisie non numérique** : `int("abc")` provoque une erreur et arrête le programme. Cette version n'a pas encore de mécanisme pour la rattraper : vérifie la saisie avant de convertir.
+- **Fin de l'entrée** (Ctrl+Z puis Entrée sous Windows, Ctrl+D sous Linux) : `input` lève « Impossible de lire l'entrée ».
+- **Exécutable sans console** : `input` est refusé à la compilation avec `--no-console`. Utilise `--console`.
+
+## Pièges
+
+- Une saisie vide donne une chaîne vide `""`, pas une erreur.
+- Les espaces en début et en fin de saisie sont conservés dans la variable.
+</script>
+
+<script type="text/markdown" data-id="conversions" data-title="str, int, float, bool" data-chapter="Fonctions natives" data-summary="Convertir une valeur d'un type à un autre.">
+Auron ne convertit jamais une valeur automatiquement. Ces quatre fonctions font les conversions explicitement.
+
+## str(valeur)
+
+Renvoie le texte d'une valeur. Utilise-la chaque fois que tu veux assembler du texte et un nombre.
+
+```auron
+let points = 42;
+print "Score : " + str(points); // Score : 42
+print str(true);                // true
+print str([1, 2]);              // [1, 2]
+```
+
+## int(valeur)
+
+Convertit en entier 64 bits.
+
+| Entrée | Résultat |
+|---|---|
+| `int(42)` | `42` |
+| `int(3.9)` | `3` (la partie décimale est coupée, pas arrondie) |
+| `int("42")` | `42` |
+| `int("4.5")` | erreur : le texte n'est pas un entier |
+
+```auron
+input "Nombre : ", saisie;
+let n = int(saisie);
+print n * 10;
+```
+
+## float(valeur)
+
+Convertit en décimal.
+
+```auron
+print float("2.5");  // 2.5
+print float(3) / 2;  // 1.5
+```
+
+Utilise `float` quand tu pars d'un texte ou d'un entier et que tu veux un calcul décimal explicite.
+
+## bool(valeur)
+
+Renvoie `true` ou `false` selon les règles de vérité (voir [types](#types)).
+
+```auron
+print bool(0);       // false
+print bool("");      // false
+print bool("texte"); // true
+print bool([]);      // false
+```
+
+## Exemple combiné
+
+```auron
+input "Prix HT : ", texte;
+let prix = float(texte);
+let tva = prix * 0.2;
+print "TVA : " + str(tva);
+```
+
+## Erreurs fréquentes
+
+- `int("12 ans")` est refusé : le texte doit être un nombre complet.
+- `int(true)` est refusé : `int` n'accepte que les nombres et les chaînes numériques.
+</script>
+
+<script type="text/markdown" data-id="len" data-title="len" data-chapter="Fonctions natives" data-summary="Taille d'une chaîne ou nombre d'éléments d'une liste.">
+`len` renvoie la taille d'une chaîne ou le nombre d'éléments d'une liste.
+
+## Syntaxe
+
+```auron
+len(valeur)
+```
+
+| Argument | Type accepté | Résultat |
+|---|---|---|
+| `valeur` | chaîne | nombre d'octets |
+| `valeur` | liste | nombre d'éléments |
+
+Une autre valeur (nombre, booléen, `null`) provoque une erreur.
+
+## Exemples
+
+```auron
+print len("Auron");       // 5
+print len("");            // 0
+print len([10, 20, 30]); // 3
+```
+
+## Usage typique : boucle sur une liste
+
+```auron
+let notes = [12, 15, 9];
+let i = 0;
+
+while (i < len(notes)) {
+    print "Note " + str(i + 1);
+    i = i + 1;
+}
+```
+
+Pour une liste, `for ... in` est plus simple. `len` sert surtout à connaître un nombre, ou à borner une boucle `while`.
+
+## Attention aux accents
+
+`len` compte les octets, pas les caractères affichés. `len("é")` renvoie `2` : la lettre occupe deux octets en UTF-8.
+</script>
+
+<script type="text/markdown" data-id="range" data-title="range" data-chapter="Fonctions natives" data-summary="Créer une liste d'entiers, pour les boucles et les calculs.">
+`range` crée une liste d'entiers. C'est le moyen le plus simple de répéter une boucle un nombre donné de fois.
+
+## Syntaxe
+
+```auron
+range(fin)
+range(debut, fin)
+range(debut, fin, pas)
+```
+
+| Argument | Rôle | Valeur par défaut |
+|---|---|---|
+| `debut` | première valeur | `0` |
+| `fin` | borne **exclue** | obligatoire |
+| `pas` | écart entre deux valeurs, jamais `0` | `1` |
+
+## Exemples
+
+```auron
+print range(4);        // [0, 1, 2, 3]
+print range(2, 6);     // [2, 3, 4, 5]
+print range(0, 10, 3); // [0, 3, 6, 9]
+print range(3, 0, -1); // [3, 2, 1]
+```
+
+Retiens la règle : la fin n'est jamais incluse. `range(4)` donne 4 éléments, de `0` à `3`.
+
+## Boucle avec range
+
+```auron
+for i in range(1, 4) {
+    print "Tour " + str(i);
+}
+```
+
+Affiche `Tour 1`, `Tour 2`, `Tour 3`.
+
+## Calculer une somme
+
+```auron
+let total = 0;
+for n in range(1, 11) {
+    total = total + n;
+}
+print total; // 55
+```
+
+## Cas limites
+
+- `range(5, 0)` donne `[]` : le départ est après la fin, avec un pas positif.
+- `range(0)` donne `[]`.
+- `range(0, 5, 0)` est refusé : le pas ne peut pas être nul.
+- Une liste de plus de 100 000 éléments est refusée (`AURON_MAX_STACK`).
+</script>
+
+<script type="text/markdown" data-id="listes" data-title="Listes" data-chapter="Fonctions natives" data-summary="Créer, lire, modifier et parcourir une liste.">
+Une liste est une collection ordonnée d'éléments. Les positions (index) commencent à `0`. Une liste peut contenir des valeurs de types différents.
+
+## Créer une liste
+
+```auron
+let vide = list();
+let nombres = [1, 2, 3];
+let mixte = [1, "deux", true];
+```
+
+`[ ]` et `list(...)` produisent la même chose. Pour une liste vide, `[]` ou `list()`.
+
+## Lire un élément : get
+
+```auron
+let fruits = ["pomme", "poire", "figue"];
+print get(fruits, 0); // pomme
+print get(fruits, 2); // figue
+```
+
+Un index hors limites est refusé : `get(fruits, 3)` provoque « Index de liste hors limites ».
+
+## Modifier un élément : set
+
+```auron
+let fruits = ["pomme", "poire", "figue"];
+set(fruits, 1, "banane");
+print fruits; // [pomme, banane, figue]
+```
+
+`set` remplace seulement une position existante. Pour ajouter, utilise `append`.
+
+## Ajouter un élément : append
+
+```auron
+let fruits = ["pomme"];
+append(fruits, "poire");
+append(fruits, "figue");
+print fruits; // [pomme, poire, figue]
+```
+
+## Taille d'une liste
+
+```auron
+print len(fruits); // 3
+```
+
+## Parcourir une liste
+
+```auron
+for fruit in fruits {
+    print "J'aime " + fruit;
+}
+```
+
+Pour utiliser la position en même temps, combine `range` et `len` :
+
+```auron
+for i in range(len(fruits)) {
+    print str(i) + " : " + get(fruits, i);
+}
+```
+
+## Exemple complet : trouver le plus grand nombre
+
+```auron
+let notes = [12, 17, 9, 15];
+let meilleure = get(notes, 0);
+
+for note in notes {
+    if (note > meilleure) {
+        meilleure = note;
+    }
+}
+
+print "Meilleure note : " + str(meilleure); // 17
+```
+
+## Listes et fonctions
+
+Une liste est partagée : une fonction qui la modifie modifie aussi l'original.
+
+```auron
+func ajouter_zero(liste) {
+    append(liste, 0);
+}
+
+let valeurs = [1];
+ajouter_zero(valeurs);
+print valeurs; // [1, 0]
+```
+
+## Pièges
+
+- **Pas de `liste[i]`** : utilise `get(liste, i)` et `set(liste, i, valeur)`.
+- **`==` entre listes** : deux listes ne sont jamais égales avec `==`, même si leur contenu est identique. Compare les éléments un par un.
+- **Valeur de retour** : `append` et `set` ne renvoient rien d'utile (`null`). Ne fais pas `let x = append(...)`.
+- **Modifier pendant une boucle** : ajouter dans une liste qu'on parcourt avec `for` ne s'arrête jamais. Construis une autre liste.
+
+```auron
+let a = [1, 2];
+let b = [1, 2];
+print a == b; // false
+```
+</script>
+
+<script type="text/markdown" data-id="maths" data-title="Maths et temps" data-chapter="Fonctions natives" data-summary="abs, sqrt, min, max et clock.">
+Ces fonctions couvrent les calculs courants et la mesure du temps.
+
+## abs(nombre)
+
+Renvoie la valeur absolue. Le type reste celui de l'argument.
+
+```auron
+print abs(-3);    // 3
+print abs(-2.5);  // 2.5
+```
+
+## sqrt(nombre)
+
+Racine carrée. L'argument doit être positif ou nul.
+
+```auron
+print sqrt(9);    // 3
+print sqrt(2);    // 1.4142135623731
+```
+
+`sqrt(-1)` est refusé : « sqrt attend un nombre positif ou nul ».
+
+## min(a, b) et max(a, b)
+
+Renvoient le plus petit ou le plus grand des deux nombres.
+
+```auron
+print min(4, 9);   // 4
+print max(4, 9);   // 9
+print max(2.5, 2); // 2.5
+```
+
+Pour plus de deux nombres, imbrique les appels : `max(a, max(b, c))`.
+
+## clock()
+
+Renvoie le temps écoulé depuis le démarrage, en secondes, avec décimales. Elle sert à mesurer la durée d'un calcul.
+
+```auron
+let debut = clock();
+
+let total = 0;
+for i in range(1, 10001) {
+    total = total + i;
+}
+
+let duree = clock() - debut;
+print "Calcul en " + str(duree) + " s";
+```
+
+`clock` ne donne pas l'heure de la journée : seule la différence entre deux appels a un sens.
+
+## Pièges
+
+- `sqrt` et les calculs décimaux peuvent donner des valeurs très proches de la valeur exacte : compare avec une marge, pas avec `==`.
+- Les résultats de `min` et `max` sont des décimaux internes, mais ils s'affichent sans zéro inutile : `max(2, 1)` affiche `2`.
+</script>
+
+<script type="text/markdown" data-id="include" data-title="include" data-chapter="Modules" data-summary="Séparer son code dans plusieurs fichiers .aurh.">
+`include` insère le contenu d'un fichier `.aurh` dans le programme, à l'endroit où la ligne apparaît. C'est le moyen de réutiliser des fonctions dans plusieurs programmes.
+
+## Créer un header
+
+Crée `Math.aurh` à côté de ton programme :
+
+```auron
+// Math.aurh
+func carre(x) {
+    return x * x;
+}
+
+func cube(x) {
+    return x * x * x;
+}
+```
+
+## Utiliser le header
+
+Dans `programme.aur` :
+
+```auron
+include "Math.aurh";
+
+print carre(4); // 16
+print cube(3);  // 27
+```
+
+Les fonctions du header s'utilisent comme si elles étaient écrites dans le programme.
+
+## Syntaxe
+
+- La ligne commence par `include`, avec un espace, puis le chemin entre guillemets.
+- Elle se termine par `;`. Seul un commentaire `//` peut suivre.
+- Le chemin est relatif et se termine par `.aurh`.
+
+```auron
+include "outils/Texte.aurh";
+```
+
+## Où Auron cherche le fichier
+
+1. Le dossier global des headers : `C:\Aurone` sous Windows, ou la variable `AURON_HOME` si elle est définie.
+2. Le dossier du fichier qui contient l'`include`.
+3. Le dossier du programme d'entrée.
+4. Le dossier parent du programme d'entrée.
+
+Le premier fichier trouvé est utilisé.
+
+## Règles
+
+- Un header n'est inclus qu'une seule fois, même si plusieurs fichiers l'incluent.
+- Un cycle (A inclut B, qui inclut A) est refusé.
+- Un chemin absolu est refusé.
+- Un header introuvable provoque « Header introuvable ».
+
+## Vérifier un header
+
+Avant de partager un header, vérifie-le sans l'exécuter :
+
+```
+auron check Math.aurh
+```
+
+## Pièges
+
+- Le header est copié dans le programme : une variable du programme peut être lue depuis le header, et une variable du header peut écraser une variable du programme qui porte le même nom.
+- Garde les noms de fonctions de tes headers distincts, sinon deux fichiers qui définissent `carre` provoquent une erreur de fonction en double.
+</script>
+
+<!-- @@PAGES@@ -->
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+const sources = [...document.querySelectorAll('script[type="text/markdown"]')];
+const pages = {};
+const chapters = [];
+
+for (const s of sources) {
+  const id = s.dataset.id;
+  if (id === "accueil") {
+    pages.accueil = { md: s.textContent.trim() };
+    continue;
+  }
+  pages[id] = {
+    id,
+    title: s.dataset.title,
+    chapter: s.dataset.chapter,
+    summary: s.dataset.summary,
+    md: s.textContent.trim()
+  };
+  let chapter = chapters.find(c => c.name === pages[id].chapter);
+  if (!chapter) {
+    chapter = { name: pages[id].chapter, items: [] };
+    chapters.push(chapter);
+  }
+  chapter.items.push(id);
+}
+
+const nav = document.getElementById("nav");
+const main = document.getElementById("main");
+
+marked.setOptions({ gfm: true, breaks: false });
+
+function buildNav(activeId) {
+  nav.innerHTML = "";
+  const brand = document.createElement("a");
+  brand.className = "brand";
+  brand.href = "#index";
+  brand.textContent = "Documentation d'Auron";
+  nav.appendChild(brand);
+  for (const chapter of chapters) {
+    const h = document.createElement("h2");
+    h.textContent = chapter.name;
+    nav.appendChild(h);
+    for (const id of chapter.items) {
+      const a = document.createElement("a");
+      a.className = "link" + (id === activeId ? " active" : "");
+      a.href = "#" + id;
+      a.textContent = pages[id].title;
+      nav.appendChild(a);
+    }
+  }
+}
+
+function renderIndex() {
+  main.innerHTML = "";
+  const article = document.createElement("article");
+  article.innerHTML = marked.parse(
+    pages.accueil.md
+  );
+  for (const chapter of chapters) {
+    const h = document.createElement("h2");
+    h.textContent = chapter.name;
+    article.appendChild(h);
+    const grid = document.createElement("div");
+    grid.className = "index-grid";
+    for (const id of chapter.items) {
+      const a = document.createElement("a");
+      a.className = "index-card";
+      a.href = "#" + id;
+      const strong = document.createElement("strong");
+      strong.textContent = pages[id].title;
+      const span = document.createElement("span");
+      span.textContent = pages[id].summary;
+      a.append(strong, span);
+      grid.appendChild(a);
+    }
+    article.appendChild(grid);
+  }
+  main.appendChild(article);
+}
+
+function renderPage(id) {
+  const page = pages[id];
+  main.innerHTML = "";
+  const article = document.createElement("article");
+  const crumb = document.createElement("div");
+  crumb.className = "crumb";
+  crumb.textContent = page.chapter;
+  article.appendChild(crumb);
+  article.insertAdjacentHTML("beforeend", marked.parse(page.md));
+  const footer = document.createElement("footer");
+  footer.textContent = "Documentation d'Auron · " + page.chapter + " · " + page.title;
+  main.append(article, footer);
+}
+
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (!id || id === "index" || !pages[id]) {
+    buildNav("");
+    renderIndex();
+  } else {
+    buildNav(id);
+    renderPage(id);
+  }
+  window.scrollTo(0, 0);
+}
+
+function enhance() {
+  const article = main.querySelector("article");
+  const onIndex = !location.hash || location.hash === "#index" || !pages[location.hash.slice(1)];
+
+  if (article) {
+    article.classList.remove("fade");
+    void article.offsetWidth;
+    article.classList.add("fade");
+  }
+
+  main.querySelectorAll("pre").forEach(pre => {
+    if (pre.querySelector(".copy")) return;
+    const button = document.createElement("button");
+    button.className = "copy";
+    button.textContent = "Copier";
+    button.addEventListener("click", () => {
+      const code = pre.querySelector("code");
+      navigator.clipboard.writeText(code ? code.textContent : "").then(() => {
+        button.textContent = "Copié ✓";
+        button.classList.add("done");
+        setTimeout(() => {
+          button.textContent = "Copier";
+          button.classList.remove("done");
+        }, 1500);
+      });
+    });
+    pre.appendChild(button);
+  });
+
+  if (onIndex && article) {
+    const demo = document.createElement("div");
+    demo.className = "demo";
+    demo.innerHTML =
+      '<div><span class="prompt">auron&gt; </span><span id="typed"></span><span class="cursor"></span></div>' +
+      '<div class="out" id="demoOut">42</div>';
+    article.insertBefore(demo, article.firstChild);
+    typeDemo();
+  }
+}
+
+function typeDemo() {
+  const target = document.getElementById("typed");
+  if (!target) return;
+  const text = "print 6 * 7;";
+  let i = 0;
+  const timer = setInterval(() => {
+    target.textContent = text.slice(0, ++i);
+    if (i >= text.length) {
+      clearInterval(timer);
+      setTimeout(() => {
+        const out = document.getElementById("demoOut");
+        if (out) out.classList.add("show");
+      }, 350);
+    }
+  }, 80);
+}
+
+const progressBar = document.getElementById("progress");
+window.addEventListener("scroll", () => {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + "%";
+}, { passive: true });
+
+window.addEventListener("hashchange", () => { route(); enhance(); });
+route();
+enhance();
+</script>
+</body>
+</html>

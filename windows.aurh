@@ -1,0 +1,296 @@
+// windows.aurh - interface Windows pour Auron (version 2.0)
+// Necessite le runtime patche (cdll / object) et cprofile.aurh (version objet).
+// Disponible uniquement sous Windows.
+
+include "cprofile.aurh";
+
+public let AURON_WINDOWS_HEADER = "Auron Windows helpers";
+public let AURON_WINDOWS_VERSION = "2.0";
+
+// ---- Constantes Win32 ----
+public let WIN_SW_HIDE = 0;
+public let WIN_SW_SHOW = 5;
+public let WIN_SW_MINIMIZE = 6;
+public let WIN_SW_MAXIMIZE = 3;
+public let WIN_SW_RESTORE = 9;
+public let WIN_SM_CXSCREEN = 0;
+public let WIN_SM_CYSCREEN = 1;
+public let WIN_SM_CYCAPTION = 4;
+public let WIN_SM_CXSIZEFRAME = 32;
+public let WIN_SM_CYSIZEFRAME = 33;
+public let WIN_SM_CXPADDEDBORDER = 92;
+public let WIN_GWL_EXSTYLE = -20;
+public let WIN_WS_EX_LAYERED = 524288;
+public let WIN_LWA_ALPHA = 2;
+public let WIN_MB_OK = 0;
+public let WIN_MB_OKCANCEL = 1;
+public let WIN_MB_YESNO = 4;
+public let WIN_MB_ICONERROR = 16;
+public let WIN_MB_ICONQUESTION = 32;
+public let WIN_MB_ICONWARNING = 48;
+public let WIN_MB_ICONINFO = 64;
+public let WIN_IDOK = 1;
+public let WIN_IDCANCEL = 2;
+public let WIN_IDYES = 6;
+public let WIN_IDNO = 7;
+
+// ---- Etat interne ----
+// Bibliotheque user32, chargee une fois a l'inclusion.
+public let __win_user32 = cdll("user32");
+// Registre des fenetres : chaque entree est [id, titre, largeur_client, hauteur_client].
+public let __win_registry = list();
+
+// ---- Aides internes ----
+func WinFn(name, ret) {
+    private let fn = CLibrary_get(__win_user32, name);
+    setfield(fn, "ret", ret);
+    return fn;
+}
+
+func WinRegister(window, title, width, height) {
+    append(__win_registry, list(window, title, width, height));
+    return window;
+}
+
+func WinEntry(window) {
+    for __reg in __win_registry {
+        if (get(__reg, 0) == window) {
+            return __reg;
+        }
+    }
+    return 0;
+}
+
+// Handle Win32 (HWND) retrouve par le titre. Renvoie 0 si introuvable.
+func WinHandle(window) {
+    private let found = WinEntry(window);
+    if (is_number(found)) {
+        return 0;
+    }
+    private let find = WinFn("FindWindowA", "q");
+    return find("AuronNativeWindow", get(found, 1));
+}
+
+// Taille ajoutee par les bordures, pour passer de taille client a taille externe.
+func WinExtraWidth() {
+    private let metrics = WinFn("GetSystemMetrics", "i");
+    return 2 * (metrics(WIN_SM_CXSIZEFRAME) + metrics(WIN_SM_CXPADDEDBORDER));
+}
+
+func WinExtraHeight() {
+    private let metrics = WinFn("GetSystemMetrics", "i");
+    return 2 * (metrics(WIN_SM_CYSIZEFRAME) + metrics(WIN_SM_CXPADDEDBORDER)) + metrics(WIN_SM_CYCAPTION);
+}
+
+// ---- Fenetre et widgets (compatibilite avec la version 1) ----
+func WindowsReadLine() {
+    private let line = "";
+    input line;
+    return line;
+}
+
+func WindowsPrintLine(message) {
+    print message;
+}
+
+func Window(title, width, height) {
+    private let id = AuronGuiCreate(title, width, height);
+    return WinRegister(id, title, width, height);
+}
+
+func Label(window, text, x, y, width, height) {
+    return AuronGuiLabel(window, text, x, y, width, height);
+}
+
+func Entry(window, text, x, y, width, height) {
+    return AuronGuiEntry(window, text, x, y, width, height);
+}
+
+func Button(window, text, x, y, width, height, callback) {
+    return AuronGuiButton(window, text, x, y, width, height, callback);
+}
+
+func GetText(window, widget) {
+    return AuronGuiGetText(window, widget);
+}
+
+func SetText(window, widget, text) {
+    return AuronGuiSetText(window, widget, text);
+}
+
+func MainLoop(window) {
+    AuronGuiMainLoop(window);
+}
+
+func CloseWindow(window) {
+    private let found = WinEntry(window);
+    if (!is_number(found)) {
+        set(found, 0, -1);
+    }
+    AuronGuiCloseWindow(window);
+}
+
+// ---- Titre et taille ----
+func SetTitle(window, title) {
+    private let found = WinEntry(window);
+    AuronGuiSetTitle(window, title);
+    if (!is_number(found)) {
+        set(found, 1, title);
+    }
+    return true;
+}
+
+// width et height sont des tailles client (zone utile, sans bordures).
+func Resize(window, width, height) {
+    private let found = WinEntry(window);
+    if (is_number(found)) {
+        return false;
+    }
+    AuronGuiResize(window, width + WinExtraWidth(), height + WinExtraHeight());
+    set(found, 2, width);
+    set(found, 3, height);
+    return true;
+}
+
+// ---- Position ----
+func Move(window, x, y) {
+    private let found = WinEntry(window);
+    private let handle = WinHandle(window);
+    if (is_number(found) || handle == 0) {
+        return false;
+    }
+    private let moveWin = WinFn("MoveWindow", "i");
+    moveWin(handle, x, y, get(found, 2) + WinExtraWidth(), get(found, 3) + WinExtraHeight(), 1);
+    return true;
+}
+
+func Center(window) {
+    private let found = WinEntry(window);
+    if (is_number(found)) {
+        return false;
+    }
+    private let metrics = WinFn("GetSystemMetrics", "i");
+    private let outerWidth = get(found, 2) + WinExtraWidth();
+    private let outerHeight = get(found, 3) + WinExtraHeight();
+    private let x = int((metrics(WIN_SM_CXSCREEN) - outerWidth) / 2);
+    private let y = int((metrics(WIN_SM_CYSCREEN) - outerHeight) / 2);
+    return Move(window, x, y);
+}
+
+// ---- Etat d'affichage ----
+func WinShow(window, mode) {
+    private let handle = WinHandle(window);
+    if (handle == 0) {
+        return false;
+    }
+    private let show = WinFn("ShowWindow", "i");
+    show(handle, mode);
+    return true;
+}
+
+func Show(window) {
+    return WinShow(window, WIN_SW_SHOW);
+}
+
+func Hide(window) {
+    return WinShow(window, WIN_SW_HIDE);
+}
+
+func Minimize(window) {
+    return WinShow(window, WIN_SW_MINIMIZE);
+}
+
+func Maximize(window) {
+    return WinShow(window, WIN_SW_MAXIMIZE);
+}
+
+func Restore(window) {
+    return WinShow(window, WIN_SW_RESTORE);
+}
+
+func Enable(window, enabled) {
+    private let handle = WinHandle(window);
+    if (handle == 0) {
+        return false;
+    }
+    private let enable = WinFn("EnableWindow", "i");
+    enable(handle, enabled);
+    return true;
+}
+
+// percent entre 10 et 100. En dessous de 10, la fenetre serait presque invisible.
+func Opacity(window, percent) {
+    private let handle = WinHandle(window);
+    if (handle == 0) {
+        return false;
+    }
+    if (percent < 10) {
+        percent = 10;
+    }
+    if (percent > 100) {
+        percent = 100;
+    }
+    private let getLong = WinFn("GetWindowLongA", "i");
+    private let setLong = WinFn("SetWindowLongA", "i");
+    private let layered = WinFn("SetLayeredWindowAttributes", "i");
+    private let exStyle = getLong(handle, WIN_GWL_EXSTYLE);
+    if (int(exStyle / WIN_WS_EX_LAYERED) % 2 == 0) {
+        setLong(handle, WIN_GWL_EXSTYLE, exStyle + WIN_WS_EX_LAYERED);
+    }
+    layered(handle, 0, int(percent * 255 / 100), WIN_LWA_ALPHA);
+    return true;
+}
+
+// ---- Boites de dialogue ----
+// style : combinaison de WIN_MB_* (boutons + icone). Renvoie un WIN_ID*.
+func Dialog(window, text, title, style) {
+    private let handle = WinHandle(window);
+    private let box = WinFn("MessageBoxA", "i");
+    return box(handle, text, title, style);
+}
+
+func AlertInfo(window, text, title) {
+    return Dialog(window, text, title, WIN_MB_OK + WIN_MB_ICONINFO);
+}
+
+func AlertWarning(window, text, title) {
+    return Dialog(window, text, title, WIN_MB_OK + WIN_MB_ICONWARNING);
+}
+
+func AlertError(window, text, title) {
+    return Dialog(window, text, title, WIN_MB_OK + WIN_MB_ICONERROR);
+}
+
+// Renvoie true si l'utilisateur clique sur Oui.
+func Confirm(window, text, title) {
+    return Dialog(window, text, title, WIN_MB_YESNO + WIN_MB_ICONQUESTION) == WIN_IDYES;
+}
+
+// ---- Apparence (fonctions natives) ----
+func SetColor(window, color) {
+    return AuronGuiSetColor(window, color);
+}
+
+func SetWidgetColor(window, widget, color) {
+    return AuronGuiSetWidgetColor(window, widget, color);
+}
+
+func Borderless(window, enabled) {
+    return AuronGuiSetBorderless(window, enabled);
+}
+
+func Fullscreen(window, enabled) {
+    return AuronGuiSetFullscreen(window, enabled);
+}
+
+func Rounded(window, radius) {
+    return AuronGuiSetRounded(window, radius);
+}
+
+func Shadow(window, enabled) {
+    return AuronGuiSetShadow(window, enabled);
+}
+
+func Image(window, path, x, y, width, height) {
+    return AuronGuiImage(window, path, x, y, width, height);
+}

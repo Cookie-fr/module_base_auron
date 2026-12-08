@@ -1,0 +1,91 @@
+// random.aurh - generateur pseudo-aleatoire (NON cryptographique)
+// Ne pas utiliser pour des cles ou mots de passe : utiliser random_secure.aurh.
+// Necessite le runtime patche (objets, bytecode 4).
+
+public let RANDOM_VERSION = "2.0";
+
+public let random = object("Random");
+
+public let __random_state = 1;
+public let __random_ready = false;
+public let __random_lower = list("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m",
+                                 "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z");
+public let __random_upper = list("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
+                                 "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z");
+
+// ---- Moteur (generateur lineaire congruentiel) ----
+
+// Fixe la graine. Meme graine = meme suite de nombres.
+func RandomSeed(value) {
+    __random_state = int(value) % 2147483647;
+    if (__random_state <= 0) {
+        __random_state = 1;
+    }
+    __random_ready = true;
+    return __random_state;
+}
+
+// Entier entre 0 et 2147483647.
+func RandomNext() {
+    if (!__random_ready) {
+        RandomSeed(int(clock() * 1000000));
+    }
+    __random_state = (__random_state * 1103515245 + 12345) % 2147483648;
+    return __random_state;
+}
+
+// Entier entre low et high inclus. Renvoie null si high < low.
+func RandomInt(low, high) {
+    private let a = int(low);
+    private let b = int(high);
+    if (b < a) {
+        return;
+    }
+    private let span = b - a + 1;
+    if (span > 2147483648) {
+        return;
+    }
+    return a + RandomNext() % span;
+}
+
+// Chaine de count lettres prises dans l'alphabet donne.
+func RandomLetters(alphabet, count) {
+    private let n = int(count);
+    private let text = "";
+    private let i = 0;
+    while (i < n) {
+        text = text + get(alphabet, RandomInt(0, 25));
+        i = i + 1;
+    }
+    return text;
+}
+
+// ---- Interface random.xxx(...) ----
+
+// Appele pour chaque attribut inconnu de l'objet random.
+func Random_get(self, name) {
+    if (name == "int" || name == "lowerstring" || name == "uppercase" || name == "seed") {
+        private let method = object("RandomMethod");
+        setfield(method, "name", name);
+        return method;
+    }
+    return;
+}
+
+// Appele quand une methode est invoquee : random.xxx(args).
+func RandomMethod_call(self, args) {
+    private let name = field(self, "name");
+    if (name == "int") {
+        return RandomInt(get(args, 0), get(args, 1));
+    }
+    if (name == "lowerstring") {
+        return RandomLetters(__random_lower, get(args, 0));
+    }
+    if (name == "uppercase") {
+        return RandomLetters(__random_upper, get(args, 0));
+    }
+    if (name == "seed") {
+        return RandomSeed(get(args, 0));
+    }
+    return;
+}

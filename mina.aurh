@@ -1,0 +1,175 @@
+// random_secure.aurh - generateur cryptographique (Windows)
+// Source : BCryptGenRandom (bcrypt.dll), generateur du systeme.
+// Necessite cprofile.aurh (version objet) et le runtime patche (cdll).
+// En cas d'echec : SecInt et SecChoice renvoient null, SecBytes une liste vide,
+// SecHex une chaine vide. Toujours verifier le resultat avant de l'utiliser.
+
+include "cprofile.aurh";
+
+public let RANDOM_SECURE_VERSION = "1.0";
+
+public let __rs_bcrypt = cdll("bcrypt");
+public let __rs_kernel32 = cdll("kernel32");
+public let __rs_ntdll = cdll("ntdll");
+public let __rs_crypt32 = cdll("crypt32");
+public let __rs_msvcrt = cdll("msvcrt");
+
+// Prepare une fonction C avec son type de retour.
+func __rs_fn(library, name, returnType) {
+    private let f = CLibrary_get(library, name);
+    setfield(f, "ret", returnType);
+    return f;
+}
+
+// Memoire allouee par Windows (LocalAlloc). Renvoie 0 en cas d'echec.
+func __rs_alloc(size) {
+    private let alloc = __rs_fn(__rs_kernel32, "LocalAlloc", "q");
+    return alloc(0, size);
+}
+
+func __rs_release(pointer) {
+    private let release = __rs_fn(__rs_kernel32, "LocalFree", "q");
+    release(pointer);
+}
+
+// Ecrit value sur count octets a partir de pointer (RtlFillMemory).
+func __rs_fill(pointer, count, value) {
+    private let fill = __rs_fn(__rs_ntdll, "RtlFillMemory", "v");
+    fill(pointer, count, value);
+}
+
+// Entier aleatoire de 56 bits (0 a 2^56 - 1), ou -1 en cas d'echec.
+// Procede : 7 octets aleatoires -> texte hexadecimal -> entier.
+func __rs_next56() {
+    private let buffer = __rs_alloc(64);
+    private let text = __rs_alloc(64);
+    private let capacity = __rs_alloc(16);
+    private let value = -1;
+
+    if (buffer != 0 && text != 0 && capacity != 0) {
+        private let genRandom = __rs_fn(__rs_bcrypt, "BCryptGenRandom", "i");
+        private let status = genRandom(0, buffer, 7, 2);
+
+        // Capacite du texte de sortie : un DWORD valant 32 (0x20202020).
+        __rs_fill(capacity, 4, 32);
+        // CRYPT_STRING_HEXRAW | CRYPT_STRING_NOCRLF
+        private let encode = __rs_fn(__rs_crypt32, "CryptBinaryToStringA", "i");
+        private let ok = encode(buffer, 7, 1073741836, text, capacity);
+
+        // Verification de format : 7 octets donnent exactement 14 caracteres hexa.
+        private let lengthOf = __rs_fn(__rs_kernel32, "lstrlenA", "i");
+        private let textLength = lengthOf(text);
+
+        if (status == 0 && ok != 0 && textLength == 14) {
+            private let parse = __rs_fn(__rs_msvcrt, "_strtoui64", "q");
+            value = parse(text, 0, 16);
+        }
+    }
+
+    __rs_release(buffer);
+    __rs_release(text);
+    __rs_release(capacity);
+    return value;
+}
+
+// Liste de count octets aleatoires (entiers 0 a 255).
+func SecBytes(count) {
+    private let result = list();
+    if (count < 0) {
+        return result;
+    }
+    private let powers = list(1, 256, 65536, 16777216, 4294967296,
+                              1099511627776, 281474976710656, 72057594037927936);
+
+    while (len(result) < count) {
+        private let chunk = __rs_next56();
+        if (chunk < 0) {
+            return list();
+        }
+        private let i = 0;
+        while (i < 7 && len(result) < count) {
+            private let low = get(powers, i);
+            private let high = get(powers, i + 1);
+            // Extrait l'octet de rang i ; la division est exacte.
+            append(result, (chunk % high - chunk % low) / low);
+            i = i + 1;
+        }
+    }
+    return result;
+}
+
+// Chaine hexadecimale de count octets (2 caracteres par octet, minuscules).
+func SecHex(count) {
+    private let bytes = SecBytes(count);
+    if (len(bytes) != count) {
+        return "";
+    }
+    private let digits = list("0", "1", "2", "3", "4", "5", "6", "7",
+                              "8", "9", "a", "b", "c", "d", "e", "f");
+    private let text = "";
+    for b in bytes {
+        private let high = (b - b % 16) / 16;
+        text = text + get(digits, high) + get(digits, b % 16);
+    }
+    return text;
+}
+
+// Entier uniforme entre low et high inclus, sans biais (rejet).
+// Renvoie null si l'intervalle est invalide ou en cas d'echec.
+func SecInt(low, high) {
+    if (high < low) {
+        return;
+    }
+    private let span = high - low + 1;
+    if (span > 72057594037927936) {
+        return;
+    }
+    private let limit = 72057594037927936 - 72057594037927936 % span;
+    private let value = __rs_next56();
+    if (value < 0) {
+        return;
+    }
+    while (value >= limit) {
+        value = __rs_next56();
+        if (value < 0) {
+            return;
+        }
+    }
+    return low + value % span;
+}
+
+// Cle AES : 16 octets (AES-128), 24 (AES-192) ou 32 (AES-256). Liste vide sinon.
+func SecKey(size) {
+    if (size != 16 && size != 24 && size != 32) {
+        return list();
+    }
+    return SecBytes(size);
+}
+
+// Element au hasard d'une liste, sans biais. Renvoie null si vide ou en echec.
+func SecChoice(items) {
+    if (len(items) == 0) {
+        return;
+    }
+    private let index = SecInt(0, len(items) - 1);
+    if (is_null(index)) {
+        return;
+    }
+    return get(items, index);
+}
+
+// Melange cryptographique sur place (Fisher-Yates). Renvoie null en cas d'echec.
+func SecShuffle(items) {
+    private let i = len(items) - 1;
+    while (i > 0) {
+        private let j = SecInt(0, i);
+        if (is_null(j)) {
+            return;
+        }
+        private let temp = get(items, i);
+        set(items, i, get(items, j));
+        set(items, j, temp);
+        i = i - 1;
+    }
+    return items;
+}

@@ -1,0 +1,17 @@
+public let REQUEST_MODULE_VERSION = "1.0";
+
+func Request(method, url, body) {
+    return AuronRequest(method, url, body);
+}
+
+func Get(url) {
+    return AuronRequest("GET", url, "");
+}
+
+func Post(url, body) {
+    return AuronRequest("POST", url, body);
+}
+
+func RequestStatus() {
+    return AuronRequestStatus();
+}

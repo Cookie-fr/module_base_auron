@@ -1,0 +1,60 @@
+// cprofile.aurh - FFI style ctypes pour Auron
+public let CPROFILE_MODULE_VERSION = "2.0";
+
+// cdll("user32") renvoie un objet CLibrary.
+func cdll(nom) {
+    private let lib = object("CLibrary");
+    setfield(lib, "handle", cdlopen(nom));
+    return lib;
+}
+
+// user32.MessageBoxA : appele automatiquement pour chaque attribut inconnu.
+func CLibrary_get(self, nom) {
+    private let f = object("CFunc");
+    setfield(f, "address", cdlsym(field(self, "handle"), nom));
+    setfield(f, "name", nom);
+    setfield(f, "ret", "i");
+    return f;
+}
+
+// salut(...) : appele automatiquement quand on appelle la fonction.
+func CFunc_call(self, args) {
+    return cinvoke(field(self, "address"), args, field(self, "ret"));
+}
+
+func cclose(lib) {
+    return cdlclose(field(lib, "handle"));
+}
+
+// Compatibilite avec les fonctions d'origine.
+func CLoad(library) {
+    return AuronCLoad(library);
+}
+
+func CFunction(library, symbol, signature) {
+    return AuronCFunction(library, symbol, signature);
+}
+
+func CCall0(function) {
+    return AuronCCall(function);
+}
+
+func CCall1(function, first) {
+    return AuronCCall(function, first);
+}
+
+func CCall2(function, first, second) {
+    return AuronCCall(function, first, second);
+}
+
+func CCall3(function, first, second, third) {
+    return AuronCCall(function, first, second, third);
+}
+
+func CCall4(function, first, second, third, fourth) {
+    return AuronCCall(function, first, second, third, fourth);
+}
+
+func CCloseLibrary(library) {
+    return AuronCCloseLibrary(library);
+}

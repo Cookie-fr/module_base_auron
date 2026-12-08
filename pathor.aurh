@@ -1,0 +1,100 @@
+
+include "cprofile.aurh";
+
+// ========================================
+// PATHOR 1.0
+// Windows File System Library
+// ========================================
+
+// Windows DLLs
+let pathor_kernel = cdll("kernel32");
+let pathor_shell = cdll("shell32");
+
+// Windows functions
+let pathor_create_dir = pathor_kernel.CreateDirectoryA;
+let pathor_delete_file = pathor_kernel.DeleteFileA;
+let pathor_delete_dir = pathor_kernel.RemoveDirectoryA;
+let pathor_move_file = pathor_kernel.MoveFileA;
+let pathor_get_attributes = pathor_kernel.GetFileAttributesA;
+
+let pathor_shell_execute = pathor_shell.ShellExecuteA;
+
+// Return types
+pathor_create_dir.ret = "i";
+pathor_delete_file.ret = "i";
+pathor_delete_dir.ret = "i";
+pathor_move_file.ret = "i";
+pathor_get_attributes.ret = "i";
+pathor_shell_execute.ret = "p";
+
+// ========================================
+// PATH FUNCTIONS
+// ========================================
+
+// Check whether a path exists
+func PathorExists(path) {
+    private let result = pathor_get_attributes(path);
+    return result != -1;
+}
+
+// ========================================
+// DIRECTORY FUNCTIONS
+// ========================================
+
+// Create directory
+func PathorCreateFolder(path) {
+    private let result = pathor_create_dir(path, 0);
+    return result != 0;
+}
+
+// Delete directory (must be empty)
+func PathorDeleteFolder(path) {
+    private let result = pathor_delete_dir(path);
+    return result != 0;
+}
+
+// ========================================
+// FILE FUNCTIONS
+// ========================================
+
+// Delete file
+func PathorDeleteFile(path) {
+    private let result = pathor_delete_file(path);
+    return result != 0;
+}
+
+// Rename or move file
+func PathorRename(old_path, new_path) {
+    private let result = pathor_move_file(old_path, new_path);
+    return result != 0;
+}
+
+// ========================================
+// WINDOWS EXPLORER
+// ========================================
+
+// Open a directory in Windows Explorer
+func PathorOpenExplorer(path) {
+    private let result = pathor_shell_execute(
+        0,
+        "open",
+        "explorer.exe",
+        path,
+        0,
+        1
+    );
+    return result;
+}
+
+// Open a file with its default application
+func PathorOpenFile(path) {
+    private let result = pathor_shell_execute(
+        0,
+        "open",
+        path,
+        0,
+        0,
+        1
+    );
+    return result;
+}
